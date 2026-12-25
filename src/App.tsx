@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -9,16 +9,16 @@ import {
   Sparkles,
   TriangleAlert,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -26,8 +26,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@/components/ui/empty"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/empty";
+import { Input } from "@/components/ui/input";
 import {
   Item,
   ItemActions,
@@ -36,12 +36,17 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item"
-import { Separator } from "@/components/ui/separator"
-import { CATEGORY_LABEL, SKILLS, type Skill, type SkillCategory } from "@/data/skills"
-import { cn } from "@/lib/utils"
+} from "@/components/ui/item";
+import { Separator } from "@/components/ui/separator";
+import {
+  CATEGORY_LABEL,
+  SKILLS,
+  type Skill,
+  type SkillCategory,
+} from "@/data/skills";
+import { cn } from "@/lib/utils";
 
-type Filter = "all" | SkillCategory | "health"
+type Filter = "all" | SkillCategory | "health";
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
@@ -49,17 +54,17 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "installed", label: "Installed" },
   { id: "learned", label: "Learned" },
   { id: "health", label: "Health" },
-]
+];
 
 function matchesFilter(skill: Skill, filter: Filter) {
-  if (filter === "all") return true
-  if (filter === "health") return Boolean(skill.health)
-  return skill.category === filter
+  if (filter === "all") return true;
+  if (filter === "health") return Boolean(skill.health);
+  return skill.category === filter;
 }
 
 function matchesQuery(skill: Skill, query: string) {
-  const q = query.trim().toLowerCase()
-  if (!q) return true
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
   const haystack = [
     skill.name,
     skill.description,
@@ -69,26 +74,26 @@ function matchesQuery(skill: Skill, query: string) {
     ...skill.triggers,
   ]
     .join(" ")
-    .toLowerCase()
-  return q.split(/\s+/).every((word) => haystack.includes(word))
+    .toLowerCase();
+  return q.split(/\s+/).every((word) => haystack.includes(word));
 }
 
 function HealthBadge({ skill }: { skill: Skill }) {
-  if (!skill.health) return null
+  if (!skill.health) return null;
   return (
     <Badge variant="destructive">
       <TriangleAlert />
       {skill.health.label}
     </Badge>
-  )
+  );
 }
 
 function SkillRow({
   skill,
   onOpen,
 }: {
-  skill: Skill
-  onOpen: (skill: Skill) => void
+  skill: Skill;
+  onOpen: (skill: Skill) => void;
 }) {
   return (
     <Item
@@ -122,22 +127,16 @@ function SkillRow({
         <ArrowUpRight className="size-4 text-muted-foreground" />
       </ItemActions>
     </Item>
-  )
+  );
 }
 
-function DetailView({
-  skill,
-  onBack,
-}: {
-  skill: Skill
-  onBack: () => void
-}) {
+function DetailView({ skill, onBack }: { skill: Skill; onBack: () => void }) {
   const meta: [string, string][] = [
     ["Category", CATEGORY_LABEL[skill.category]],
     ["Source", skill.source],
     ["Version", skill.version],
     ["Updated", skill.updated],
-  ]
+  ];
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -211,40 +210,42 @@ function DetailView({
                 <ItemTitle className="text-sm">{file.path}</ItemTitle>
               </ItemContent>
               <ItemActions>
-                <span className="text-xs text-muted-foreground">{file.size}</span>
+                <span className="text-xs text-muted-foreground">
+                  {file.size}
+                </span>
               </ItemActions>
             </Item>
           ))}
         </ItemGroup>
       </section>
     </div>
-  )
+  );
 }
 
 export function App() {
-  const [filter, setFilter] = useState<Filter>("all")
-  const [query, setQuery] = useState("")
-  const [selected, setSelected] = useState<Skill | null>(null)
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Skill | null>(null);
 
   const counts = useMemo(() => {
-    const result = {} as Record<Filter, number>
+    const result = {} as Record<Filter, number>;
     for (const { id } of FILTERS) {
-      result[id] = SKILLS.filter((skill) => matchesFilter(skill, id)).length
+      result[id] = SKILLS.filter((skill) => matchesFilter(skill, id)).length;
     }
-    return result
-  }, [])
+    return result;
+  }, []);
 
   const visible = useMemo(
     () =>
       SKILLS.filter(
-        (skill) => matchesFilter(skill, filter) && matchesQuery(skill, query)
+        (skill) => matchesFilter(skill, filter) && matchesQuery(skill, query),
       ),
-    [filter, query]
-  )
+    [filter, query],
+  );
 
   function clearAll() {
-    setQuery("")
-    setFilter("all")
+    setQuery("");
+    setFilter("all");
   }
 
   return (
@@ -259,13 +260,19 @@ export function App() {
           <nav className="flex items-center gap-1 sm:gap-2">
             <a
               href="https://yuzu-muse.github.io/"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-11 px-3")}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "h-11 px-3",
+              )}
             >
               Home
             </a>
             <a
               href="https://github.com/yuzu-muse/skills-demo"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-11 px-3")}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "h-11 px-3",
+              )}
             >
               <GitBranch />
               <span className="hidden sm:inline">GitHub</span>
@@ -286,8 +293,8 @@ export function App() {
               <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                 A searchable inventory of agent skills: what each one does,
                 where it came from, and which ones need attention. This demo
-                runs on placeholder data, so every skill listed here is
-                invented for illustration.
+                runs on placeholder data, so every skill listed here is invented
+                for illustration.
               </p>
             </div>
 
@@ -319,7 +326,7 @@ export function App() {
               aria-label="Filter by category"
             >
               {FILTERS.map(({ id, label }) => {
-                const active = filter === id
+                const active = filter === id;
                 return (
                   <Button
                     key={id}
@@ -333,7 +340,7 @@ export function App() {
                       {counts[id]}
                     </Badge>
                   </Button>
-                )
+                );
               })}
             </div>
 
@@ -348,7 +355,11 @@ export function App() {
             {visible.length > 0 ? (
               <ItemGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {visible.map((skill) => (
-                  <SkillRow key={skill.name} skill={skill} onOpen={setSelected} />
+                  <SkillRow
+                    key={skill.name}
+                    skill={skill}
+                    onOpen={setSelected}
+                  />
                 ))}
               </ItemGroup>
             ) : (
@@ -359,8 +370,8 @@ export function App() {
                   </EmptyMedia>
                   <EmptyTitle>No skills found</EmptyTitle>
                   <EmptyDescription>
-                    Nothing matches the current search and filter. Try a
-                    shorter search, or clear both to see the full inventory.
+                    Nothing matches the current search and filter. Try a shorter
+                    search, or clear both to see the full inventory.
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
@@ -389,7 +400,7 @@ export function App() {
         </div>
       </footer>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

@@ -1,29 +1,29 @@
 // Placeholder mock data for this demo. Every skill below is invented for
 // illustration; nothing here reflects a real inventory.
 
-export type SkillCategory = "builtin" | "installed" | "learned"
+export type SkillCategory = "builtin" | "installed" | "learned";
 
 export type Skill = {
-  name: string
-  category: SkillCategory
-  description: string
-  detail: string
-  source: string
-  version: string
-  updated: string
-  triggers: string[]
-  files: { path: string; size: string }[]
-  health?: { label: string; detail: string }
-}
+  name: string;
+  category: SkillCategory;
+  description: string;
+  detail: string;
+  source: string;
+  version: string;
+  updated: string;
+  triggers: string[];
+  files: { path: string; size: string }[];
+  health?: { label: string; detail: string };
+};
 
 export const CATEGORY_LABEL: Record<SkillCategory, string> = {
   builtin: "Built-in",
   installed: "Installed",
   learned: "Learned",
-}
+};
 
 function files(...paths: [string, string][]) {
-  return paths.map(([path, size]) => ({ path, size }))
+  return paths.map(([path, size]) => ({ path, size }));
 }
 
 export const SKILLS: Skill[] = [
@@ -38,7 +38,10 @@ export const SKILLS: Skill[] = [
     version: "1.4.0",
     updated: "2026-11-18",
     triggers: ["search the web", "look this up", "latest news on"],
-    files: files(["SKILL.md", "3.1 KB"], ["references/query-tips.md", "1.8 KB"]),
+    files: files(
+      ["SKILL.md", "3.1 KB"],
+      ["references/query-tips.md", "1.8 KB"],
+    ),
   },
   {
     name: "calendar",
@@ -85,7 +88,11 @@ export const SKILLS: Skill[] = [
     source: "Bundled with the agent",
     version: "1.6.0",
     updated: "2026-11-11",
-    triggers: ["summarise this meeting", "action items from", "write up the call"],
+    triggers: [
+      "summarise this meeting",
+      "action items from",
+      "write up the call",
+    ],
     files: files(["SKILL.md", "3.3 KB"], ["templates/recap.md", "0.9 KB"]),
   },
   {
@@ -138,7 +145,7 @@ export const SKILLS: Skill[] = [
     files: files(
       ["SKILL.md", "4.4 KB"],
       ["scripts/extract.py", "7.2 KB"],
-      ["scripts/render.py", "4.1 KB"]
+      ["scripts/render.py", "4.1 KB"],
     ),
   },
   {
@@ -249,7 +256,7 @@ export const SKILLS: Skill[] = [
     files: files(
       ["SKILL.md", "4.9 KB"],
       ["references/sources.md", "2.0 KB"],
-      ["templates/brief.md", "1.4 KB"]
+      ["templates/brief.md", "1.4 KB"],
     ),
   },
   {
@@ -346,4 +353,4 @@ export const SKILLS: Skill[] = [
         "SKILL.md has no frontmatter block, so its name and description cannot be indexed.",
     },
   },
-]
+];
