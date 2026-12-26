@@ -251,7 +251,7 @@ export function App() {
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b bg-sidebar text-sidebar-foreground">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <span className="flex items-center gap-3 text-sm font-semibold">
             <Sparkles className="size-5" />
             Skills
@@ -259,6 +259,7 @@ export function App() {
           </span>
           <nav className="flex items-center gap-1 sm:gap-2">
             <a
+              title="Home"
               href="https://yuzu-muse.github.io/"
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
@@ -268,6 +269,7 @@ export function App() {
               Home
             </a>
             <a
+              title="GitHub"
               href="https://github.com/yuzu-muse/skills-demo"
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
