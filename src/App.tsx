@@ -265,7 +265,6 @@ export function App() {
           </span>
           <nav className="flex items-center gap-2">
             <a
-              title="Home"
               href="https://yuzu-muse.github.io/"
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
