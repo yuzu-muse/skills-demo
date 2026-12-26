@@ -140,9 +140,14 @@ function DetailView({ skill, onBack }: { skill: Skill; onBack: () => void }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Button variant="ghost" className="h-11 px-3" onClick={onBack}>
-          <ArrowLeft />
-          Back to skills
+        <Button
+          variant="ghost"
+          className="size-11 shrink-0"
+          onClick={onBack}
+          aria-label="Back to skills"
+          title="Back to skills"
+        >
+          <ArrowLeft aria-hidden />
         </Button>
       </div>
 
