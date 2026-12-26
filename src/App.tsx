@@ -82,7 +82,7 @@ function HealthBadge({ skill }: { skill: Skill }) {
   if (!skill.health) return null;
   return (
     <Badge variant="destructive">
-      <TriangleAlert />
+      <TriangleAlert aria-hidden />
       {skill.health.label}
     </Badge>
   );
@@ -108,7 +108,7 @@ function SkillRow({
       }
     >
       <ItemMedia variant="icon" className="pt-0.5">
-        <Sparkles />
+        <Sparkles aria-hidden />
       </ItemMedia>
       <ItemContent className="min-w-0 gap-1.5">
         <ItemTitle className="flex-wrap text-sm">
@@ -124,7 +124,7 @@ function SkillRow({
         </p>
       </ItemContent>
       <ItemActions>
-        <ArrowUpRight className="size-4 text-muted-foreground" />
+        <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden />
       </ItemActions>
     </Item>
   );
@@ -141,6 +141,7 @@ function DetailView({ skill, onBack }: { skill: Skill; onBack: () => void }) {
     <div className="flex flex-col gap-6">
       <div>
         <Button
+          type="button"
           variant="ghost"
           className="size-11 shrink-0"
           onClick={onBack}
@@ -168,7 +169,7 @@ function DetailView({ skill, onBack }: { skill: Skill; onBack: () => void }) {
         <Card className="rounded-none ring-destructive/40">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <TriangleAlert className="size-4 text-destructive" />
+              <TriangleAlert className="size-4 text-destructive" aria-hidden />
               {skill.health.label}
             </CardTitle>
             <CardDescription className="text-sm leading-relaxed">
@@ -209,7 +210,7 @@ function DetailView({ skill, onBack }: { skill: Skill; onBack: () => void }) {
           {skill.files.map((file) => (
             <Item key={file.path} variant="outline" className="bg-card">
               <ItemMedia variant="icon">
-                <FileText />
+                <FileText aria-hidden />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle className="text-sm">{file.path}</ItemTitle>
@@ -255,14 +256,14 @@ export function App() {
 
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <header className="sticky top-0 z-10 border-b bg-sidebar text-sidebar-foreground">
+      <header className="sticky top-0 z-10 border-b border-sidebar-border bg-sidebar text-sidebar-foreground">
         <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <span className="flex items-center gap-3 text-sm font-semibold">
-            <Sparkles className="size-5" />
-            Skills
+          <span className="flex min-w-0 items-center gap-3 text-sm font-semibold">
+            <Sparkles className="size-5 shrink-0" aria-hidden />
+            <span className="truncate">Skills</span>
             <Badge variant="secondary">Demo</Badge>
           </span>
-          <nav className="flex items-center gap-1 sm:gap-2">
+          <nav className="flex items-center gap-2">
             <a
               title="Home"
               href="https://yuzu-muse.github.io/"
@@ -275,13 +276,14 @@ export function App() {
             </a>
             <a
               title="GitHub"
+              aria-label="GitHub"
               href="https://github.com/yuzu-muse/skills-demo"
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
                 "h-11 px-3",
               )}
             >
-              <GitBranch />
+              <GitBranch aria-hidden />
               <span className="hidden sm:inline">GitHub</span>
             </a>
           </nav>
@@ -306,7 +308,10 @@ export function App() {
             </div>
 
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -316,13 +321,15 @@ export function App() {
               />
               {query ? (
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute top-1/2 right-1 size-9 -translate-y-1/2"
+                  className="absolute top-1/2 right-1 size-11 -translate-y-1/2"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
+                  title="Clear search"
                 >
-                  <X />
+                  <X aria-hidden />
                 </Button>
               ) : null}
             </div>
@@ -373,7 +380,7 @@ export function App() {
               <Empty className="border">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
-                    <SearchX />
+                    <SearchX aria-hidden />
                   </EmptyMedia>
                   <EmptyTitle>No skills found</EmptyTitle>
                   <EmptyDescription>
@@ -402,7 +409,7 @@ export function App() {
             className="inline-flex h-11 items-center gap-2 hover:underline"
           >
             yuzu-muse.github.io
-            <ArrowUpRight className="size-4" />
+            <ArrowUpRight className="size-4" aria-hidden />
           </a>
         </div>
       </footer>
