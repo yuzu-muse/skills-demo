@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/spaces/skills-demo/",
+  base: "/spaces/skills/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
