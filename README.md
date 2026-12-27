@@ -7,7 +7,7 @@ All data in this demo is static placeholder data. Every skill, version, date
 and file listing is invented for illustration and does not reflect any real
 inventory.
 
-- Site: https://yuzu-muse.github.io/skills-demo/
+- Site: https://yuzu-muse.github.io/spaces/skills-demo/
 - Home: https://yuzu-muse.github.io/
 
 ## Stack
