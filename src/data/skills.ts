@@ -354,3 +354,202 @@ export const SKILLS: Skill[] = [
     },
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Mock seam: mirrors the Space's getIndex/getSkill response shapes
+// (ts-spaces/skills-2/server/src/actions.ts) over the invented SKILLS above,
+// so the demo App can use the Space composition verbatim. Bodies are
+// generated from each mock skill's detail/triggers/files; counterparts are
+// always empty in the mock (no duplicate targets exist in the demo set).
+// ---------------------------------------------------------------------------
+
+export type SourceId = "builtin" | "custom" | "global";
+export type FlagCode =
+  | "missing-skill-md"
+  | "missing-description"
+  | "missing-frontmatter"
+  | "duplicate"
+  | "stale-copy";
+
+export type SkillFlag = {
+  code: FlagCode;
+  severity: "error" | "warning" | "info";
+  message: string;
+};
+
+export type SkillCounterpart = {
+  source: SourceId;
+  slug: string;
+  name: string;
+  kind: SkillCategory;
+  status: string | null;
+};
+
+export type SkillMeta = {
+  source: SourceId;
+  kind: SkillCategory;
+  slug: string;
+  name: string;
+  description: string;
+  path: string;
+  size: number;
+  lines: number;
+  updated: string | null;
+  hasFrontmatter: boolean;
+  extraFiles: number;
+  exists: boolean;
+  contentHash: string | null;
+  flags: SkillFlag[];
+  counterparts: SkillCounterpart[];
+};
+
+export type SkillDetail = SkillMeta & { markdown: string };
+
+export type SkillsIndex = {
+  generatedAt: string;
+  counts: {
+    total: number;
+    bySource: Record<SourceId, number>;
+    byKind: Record<SkillCategory, number>;
+  };
+  skills: SkillMeta[];
+  health: {
+    count: number;
+    skillsWithFlags: number;
+    byCode: Record<FlagCode, number>;
+    flags: (SkillFlag & {
+      source: SourceId;
+      slug: string;
+      name: string;
+      kind: SkillCategory;
+    })[];
+  };
+};
+
+const FLAG_BY_LABEL: Record<
+  string,
+  { code: FlagCode; severity: SkillFlag["severity"] }
+> = {
+  "Stale copy": { code: "stale-copy", severity: "warning" },
+  Duplicate: { code: "duplicate", severity: "warning" },
+  "Missing SKILL.md": { code: "missing-skill-md", severity: "error" },
+  "No frontmatter": { code: "missing-frontmatter", severity: "warning" },
+};
+
+function sourceFor(skill: Skill): SourceId {
+  if (skill.category === "builtin") return "builtin";
+  if (skill.category === "learned") return "custom";
+  return "global";
+}
+
+function pathFor(source: SourceId, slug: string): string {
+  if (source === "builtin") return `builtin/${slug}/SKILL.md`;
+  if (source === "custom") return `~/workspace/custom-skills/${slug}/SKILL.md`;
+  return `~/.agents/skills/${slug}/SKILL.md`;
+}
+
+function mockBody(skill: Skill): string {
+  const lines = [
+    `# ${skill.name}`,
+    "",
+    skill.detail,
+    "",
+    "## When to use",
+    "",
+    ...skill.triggers.map((trigger) => `- \`${trigger}\``),
+    "",
+    "## Files",
+    "",
+    ...skill.files.map((file) => `- \`${file.path}\` — ${file.size}`),
+    "",
+    "> Placeholder demo body generated from the mock record above.",
+    "",
+  ];
+  return lines.join("\n");
+}
+
+function toMeta(skill: Skill): SkillMeta {
+  const source = sourceFor(skill);
+  const flag = skill.health ? FLAG_BY_LABEL[skill.health.label] : undefined;
+  const exists = skill.health?.label !== "Missing SKILL.md";
+  const body = exists ? mockBody(skill) : "";
+  return {
+    source,
+    kind: skill.category,
+    slug: skill.name,
+    name: skill.name,
+    description: skill.description,
+    path: pathFor(source, skill.name),
+    size: body.length,
+    lines: body ? body.split("\n").length : 0,
+    updated: skill.updated,
+    hasFrontmatter: skill.health?.label !== "No frontmatter",
+    extraFiles: Math.max(0, skill.files.length - 1),
+    exists,
+    contentHash: null,
+    flags: flag
+      ? [
+          {
+            code: flag.code,
+            severity: flag.severity,
+            message: skill.health?.detail ?? skill.health?.label ?? "",
+          },
+        ]
+      : [],
+    counterparts: [],
+  };
+}
+
+export function getIndex(generatedAt: string): SkillsIndex {
+  const skills = SKILLS.map(toMeta);
+  const byKind: Record<SkillCategory, number> = {
+    builtin: 0,
+    installed: 0,
+    learned: 0,
+  };
+  const bySource: Record<SourceId, number> = {
+    builtin: 0,
+    custom: 0,
+    global: 0,
+  };
+  const byCode: Record<FlagCode, number> = {
+    "missing-skill-md": 0,
+    "missing-description": 0,
+    "missing-frontmatter": 0,
+    duplicate: 0,
+    "stale-copy": 0,
+  };
+  const flags: SkillsIndex["health"]["flags"] = [];
+  for (const skill of skills) {
+    byKind[skill.kind] += 1;
+    bySource[skill.source] += 1;
+    for (const flag of skill.flags) {
+      byCode[flag.code] += 1;
+      flags.push({
+        ...flag,
+        source: skill.source,
+        slug: skill.slug,
+        name: skill.name,
+        kind: skill.kind,
+      });
+    }
+  }
+  return {
+    generatedAt,
+    counts: { total: skills.length, byKind, bySource },
+    skills,
+    health: {
+      count: flags.length,
+      skillsWithFlags: skills.filter((s) => s.flags.length > 0).length,
+      byCode,
+      flags,
+    },
+  };
+}
+
+export function getSkill(source: SourceId, slug: string): SkillDetail | null {
+  const skill = SKILLS.find((s) => s.name === slug && sourceFor(s) === source);
+  if (!skill) return null;
+  const meta = toMeta(skill);
+  return { ...meta, markdown: meta.exists ? mockBody(skill) : "" };
+}
